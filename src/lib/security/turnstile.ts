@@ -10,14 +10,9 @@ export async function verifyTurnstileToken(
 ): Promise<TurnstileVerifyResult> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
 
-  // Mode pengembangan lokal jika secret belum diisi
+  // Jika TURNSTILE_SECRET_KEY belum dikonfigurasi, lewati verifikasi Turnstile
+  // sambil tetap menjaga rate limiting & validasi Zod di API route.
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      return {
-        success: false,
-        reason: "TURNSTILE_SECRET_KEY belum dikonfigurasi di produksi.",
-      };
-    }
     return { success: true, bypassed: true };
   }
 
