@@ -1,0 +1,55 @@
+{
+  "configVersion": "v1.1-2026-12",
+  "policyVersion": "v1.0-2026-12",
+  "brand": {
+    "name": "Martha",
+    "tagline": "Teman hitung-hitungan KPR untuk Gen Z.",
+    "projectName": "Bumi Amartha tipe 50",
+    "location": "Perumahan Bumi Amartha"
+  },
+  "property": {
+    "hargaRumah": 497000000,
+    "spesifikasiPlaceholder": {
+      "luasTanah": "Verifikasi pengembang [Placeholder]",
+      "luasBangunan": "50 m² (Tipe 50, 2 Lantai)",
+      "kamarTidur": 2,
+      "kamarMandi": 1,
+      "legalitas": "SHM / HGB [Verifikasi pengembang]",
+      "listrik": "1300 VA [Verifikasi pengembang]"
+    }
+  },
+  "kpr": {
+    "bungaDefaultPersen": 9.0,
+    "bungaFloatingEstimasiPersen": 11.5,
+    "dsrLayakPersen": 30,
+    "dsrMepetPersen": 35,
+    "dpDefaultPersen": 20,
+    "dpMinPersen": 0,
+    "dpMaxPersen": 80,
+    "tenorOptions": [10, 15, 20, 25],
+    "tenorDefault": 20,
+    "tanggalUpdateBunga": "3 Desember 2026",
+    "catatanBankMitra": "Placeholder 9% fix & estimasi 11,5% floating, wajib diperbarui mengikuti suku bunga bank mitra aktual sebelum rilis produksi."
+  },
+  "biayaAwal": {
+    "persenMin": 5.0,
+    "persenMax": 8.0,
+    "komponen": [
+      "BPHTB (Bea Perolehan Hak atas Tanah dan Bangunan)",
+      "Biaya Notaris, AJB & Balik Nama",
+      "Provisi & Administrasi Bank",
+      "Asuransi Jiwa & Asuransi Kebakaran",
+      "Appraisal Agunan"
+    ],
+    "catatan": "Rentang 5%-8% dari harga rumah adalah estimasi awal dan wajib diverifikasi dengan rincian resmi bank mitra & notaris."
+  },
+  "validasi": {
+    "hargaMin": 150000000,
+    "hargaMax": 5000000000,
+    "gajiMin": 1000000,
+    "gajiMax": 200000000,
+    "cicilanMax": 150000000,
+    "bungaMin": 3,
+    "bungaMax": 18
+  }
+}

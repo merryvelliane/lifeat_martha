@@ -1,0 +1,65 @@
+erDiagram
+    leads {
+        uuid id PK
+        text wa_number_encrypted "AES-256-GCM encrypted WhatsApp"
+        varchar wa_number_hash "SHA-256 hash untuk dedup/rate check"
+        text full_name_encrypted "Opsional, AES-256-GCM"
+        varchar persona_code "single_berjuang | duo_dual_income | dibantu_ortu"
+        varchar employment_status "karyawan_tetap | kontrak | freelance | wirausaha"
+        varchar result_category "layak | mepet | belum_layak"
+        numeric dsr_percent "DSR terhitung (%)"
+        bigint dp_amount "Nominal DP (IDR)"
+        int tenor_years "10 | 15 | 20 | 25"
+        numeric interest_rate "Bunga tahunan dipakai (%)"
+        bigint monthly_installment "Estimasi cicilan bulanan (IDR)"
+        bigint gap_amount "Gap penghasilan terhadap gaji minimal (IDR)"
+        boolean wa_redirect_clicked "Flag klik tombol wa.me"
+        varchar config_version "Versi kpr-config.json"
+        timestamptz created_at
+    }
+
+    newsletter_subscribers {
+        uuid id PK
+        text contact_encrypted "Email atau WA terenkripsi AES-256-GCM"
+        varchar contact_hash "SHA-256 hash unik"
+        varchar contact_channel "email | whatsapp"
+        varchar persona_code "Persona saat mendaftar"
+        varchar result_category "belum_layak | mepet | layak"
+        varchar status "active | unsubscribed"
+        varchar unsubscribe_token "Random secure token untuk opt-out"
+        timestamptz created_at
+        timestamptz unsubscribed_at "Nullable"
+    }
+
+    consent_logs {
+        uuid id PK
+        varchar subject_type "lead | newsletter"
+        uuid lead_id FK "Nullable, ke leads.id"
+        uuid subscriber_id FK "Nullable, ke newsletter_subscribers.id"
+        varchar consent_purpose "wa_consultation | newsletter_reminder"
+        varchar policy_version "Misal: v1.0-2026-12"
+        boolean consent_given "Wajib true saat submit"
+        varchar ip_hash "SHA-256 IP untuk audit anti-abuse"
+        text user_agent "Metadata browser"
+        timestamptz consented_at
+        timestamptz revoked_at "Nullable, diisi saat opt-out"
+    }
+
+    anonymous_simulations {
+        uuid id PK "Terisolasi penuh — TIDAK ADA FK ke leads/subscribers"
+        varchar persona_code "single_berjuang | duo_dual_income | dibantu_ortu"
+        varchar employment_status "karyawan_tetap | kontrak | freelance | wirausaha"
+        varchar income_bracket "under_5m | 5_7m | 7_10m | 10_15m | above_15m"
+        boolean has_existing_debt "True jika cicilan berjalan > 0"
+        varchar dp_percent_bracket "under_10 | 10_19 | 20_29 | 30_plus"
+        int tenor_years "10 | 15 | 20 | 25"
+        numeric interest_rate_used "Bunga tahunan (%)"
+        varchar dsr_bracket "lte_30 | 31_35 | 36_45 | above_45"
+        varchar result_category "layak | mepet | belum_layak"
+        boolean is_resimulation "True jika dari Panel Tutup Gap"
+        varchar config_version "Versi kpr-config.json"
+        timestamptz created_at
+    }
+
+    leads ||--o{ consent_logs : "mencatat persetujuan UU PDP"
+    newsletter_subscribers ||--o{ consent_logs : "mencatat persetujuan opt-in"

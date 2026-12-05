@@ -1,0 +1,53 @@
+sequenceDiagram
+    autonumber
+    actor User as Pengunjung (Gen Z)
+    participant FE as Frontend (Next.js Mobile-First)
+    participant TS as Cloudflare Turnstile
+    participant API as API Route (Netlify Function)
+    participant Sec as Rate Limiter, Zod & Crypto
+    participant DB as Supabase PostgreSQL (RLS)
+    participant WA as WhatsApp (wa.me)
+
+    User->>FE: Isi Wizard (Langkah 1-3 + Nomor WA Wajib + Centang Consent UU PDP)
+    FE->>TS: Request Anti-Bot Challenge Token
+    TS-->>FE: Return Turnstile Token
+    FE->>API: POST /api/simulations (input KPR, wa_number, consent_given, turnstile_token)
+
+    API->>Sec: Cek Rate Limit (IP Hash) & Verifikasi Token Turnstile
+    alt Rate Limit Terlampaui atau Turnstile Gagal
+        Sec-->>API: Rejected (429 / 403)
+        API-->>FE: Error ramah ("Terlalu banyak percobaan / verifikasi gagal")
+        FE-->>User: Tampilkan pesan error tanpa menghapus input
+    else Lolos Keamanan Awal
+        API->>Sec: Validasi Schema Zod (gaji 1jt-200jt, format WA, consent_given === true)
+        alt Validasi Input / Consent Gagal
+            Sec-->>API: Validation Error (400)
+            API-->>FE: Detail error per field
+            FE-->>User: Highlight kolom yang perlu diperbaiki
+        else Validasi Sukses
+            API->>Sec: Hitung KPR Server-Side (Cicilan, DSR, Floating, Gap) + Enkripsi WA (AES-256-GCM) & Hash WA (SHA-256)
+            API->>DB: INSERT leads (PII terenkripsi + ringkasan hasil)
+            DB-->>API: lead_id
+            API->>DB: INSERT consent_logs (lead_id, policy_version, consent_given=true)
+            DB-->>API: consent_ok
+            API->>DB: INSERT anonymous_simulations (bracket gaji & DSR, TANPA lead_id/PII)
+            DB-->>API: anon_ok
+            API->>API: Bangun Dynamic wa.me Pre-filled URL sesuai cabang hasil
+            API-->>FE: 200 OK (hasil kalkulasi, catatan kerja, estimasi floating, wa_url)
+            FE-->>User: Tampilkan Halaman Hasil (Layak / Mepet / Belum Layak) + Disclaimer
+        end
+    end
+
+    opt Pengunjung Belum Layak Mendaftar Newsletter
+        User->>FE: Isi Email/WA + Centang Opt-in Newsletter
+        FE->>API: POST /api/newsletter
+        API->>DB: INSERT newsletter_subscribers + consent_logs
+        DB-->>API: subscriber_ok (termasuk unsubscribe_token)
+        API-->>FE: 201 Created (Konfirmasi terdaftar)
+    end
+
+    opt Pengunjung Memilih Lanjut ke WhatsApp (Manual)
+        User->>FE: Klik Tombol "Lanjut ke WhatsApp"
+        FE->>WA: Redirect https://wa.me/<ADMIN_WA>?text=<pre-filled-template>
+        WA-->>User: Buka chat WhatsApp dengan pesan siap kirim (User tekan Kirim secara manual)
+    end

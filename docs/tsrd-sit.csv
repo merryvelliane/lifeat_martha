@@ -1,0 +1,61 @@
+No,Modul Name,Halaman,Requirement ID,Requirement,Jenis Flow,Test Data,Test Case ID,Action,Input,Expectation,Hasil,Jumlah Pengujian,Catatan PM
+1,Landing & Persona,Beranda,RQ 001,Pemilihan Persona & Preset Simulasi,Happy Flow,Mengetahui apakah memilih persona mengarahkan ke wizard dengan preset sesuai,TC 001,"1. Buka halaman Beranda di mobile
+2. Pilih kartu ""Duo Dual-Income""
+3. Klik tombol ""Cek kemampuanku""",Persona: Duo Dual-Income,"Sistem mengarahkan ke /simulasi?persona=duo_dual_income, field penghasilan pendamping otomatis aktif, dan event landing_view + persona_selected terkirim",,v1,
+2,Landing & Persona,Beranda,RQ 001,Pemilihan Persona & Preset Simulasi,Alternate Flow,Mengetahui apakah user bisa langsung klik CTA tanpa memilih kartu persona,TC 002,"1. Buka halaman Beranda
+2. Langsung klik CTA ""Cek kemampuanku""",-,Sistem membuka /simulasi dengan preset default (penghasilan pendamping opsional) tanpa error,,v1,
+3,Wizard Simulasi,Simulasi Langkah 1-3,RQ 002,Validasi Input Form Nomor WA Wajib & Consent UU PDP,Happy Flow,Mengetahui apakah form valid dengan WA & consent tercentang berhasil disubmit,TC 001,"1. Isi Gaji Rp 12.000.000 status Karyawan Tetap
+2. Isi Cicilan berjalan 0
+3. Pilih DP 20% Tenor 20 th Bunga 9%
+4. Isi WA 081234567890
+5. Centang checkbox persetujuan UU PDP
+6. Klik ""Lihat Hasilku""","Gaji: 12000000
+Utang: 0
+DP: 20%
+Tenor: 20
+Bunga: 9%
+WA: 081234567890
+Consent: true","API POST /api/simulations merespons 200 OK, menyimpan lead terenkripsi + consent_logs + anonymous_simulations terpisah, dan menampilkan halaman hasil",,v1,
+4,Wizard Simulasi,Simulasi Langkah 3,RQ 002,Validasi Input Form Nomor WA Wajib & Consent UU PDP,Exception Flow,Mengetahui respon sistem saat checkbox persetujuan UU PDP tidak dicentang,TC 002,"1. Lengkapi semua input & nomor WA valid
+2. Biarkan checkbox persetujuan kosong (default)
+3. Klik ""Lihat Hasilku""",Consent: false,"Submit diblokir di frontend & ditolak 400 Bad Request jika dikirim langsung ke API; pesan error ramah tampil dan input sebelumnya tidak terhapus",,v1,
+5,Wizard Simulasi,Simulasi Langkah 1 & 3,RQ 002,Validasi Input Form Nomor WA Wajib & Consent UU PDP,Exception Flow,Mengetahui respon sistem saat gaji di luar batas wajar atau format WA tidak valid,TC 003,"1. Isi Gaji Rp 500.000 atau Rp 300.000.000
+2. Isi WA 12345
+3. Klik ""Lanjut"" / ""Lihat Hasilku""","Gaji: 500000
+WA: 12345","Sistem menampilkan pesan validasi ramah per kolom (rentang gaji Rp 1 jt-200 jt; format nomor WhatsApp Indonesia)",,v1,
+6,Kalkulasi KPR,Hasil Simulasi,RQ 003,Akurasi Rumus KPR Klasifikasi DSR & Info Floating,Happy Flow,Mengetahui apakah kalkulasi cicilan & klasifikasi Layak cocok dengan acuan QA,TC 001,"1. Submit simulasi dengan DP 20% (Rp 99,4 jt) Bunga 9% Tenor 20 th Gaji Rp 12 jt Utang 0","Harga: 497jt
+DP: 20%
+Bunga: 9%
+Tenor: 20
+Gaji: 12jt","Plafon Rp 397,6 jt, cicilan ~Rp 3,58 jt (toleransi pembulatan), DSR ~29,81% -> klasifikasi Layak, tampil estimasi bunga floating & tanggal update bunga",,v1,
+7,Kalkulasi KPR,Hasil Simulasi,RQ 003,Akurasi Rumus KPR Klasifikasi DSR & Info Floating,Alternate Flow,Mengetahui apakah tenor 25 tahun & status kerja Freelance menampilkan hasil dan catatan kontekstual,TC 002,"1. Submit simulasi DP 20% Bunga 9% Tenor 25 th Gaji Rp 10,5 jt Status Kerja: Freelance","DP: 20%
+Tenor: 25
+Gaji: 10,5jt
+Status: Freelance","Cicilan ~Rp 3,34 jt, DSR ~31,78% -> klasifikasi Mepet, tampil catatan risiko status Freelance tanpa mengubah ambang DSR inti",,v1,
+8,Kalkulasi KPR,Hasil Simulasi,RQ 003,Akurasi Rumus KPR Klasifikasi DSR & Info Floating,Exception Flow,Mengetahui respon sistem saat gaji Rp 3 juta (jauh di bawah gaji minimal),TC 003,"1. Submit simulasi DP 20% Bunga 9% Tenor 20 th Gaji Rp 3 jt Utang 0","Gaji: 3jt
+DP: 20%
+Tenor: 20","Klasifikasi Belum Layak, tidak terjadi division by zero atau angka negatif pada gap penghasilan",,v1,
+9,Hasil & WhatsApp,Hasil - Layak,RQ 004,Cabang Hasil Layak & Redirect wa.me Pre-filled,Happy Flow,Mengetahui apakah cabang Layak menampilkan detail rumah dan redirect wa.me pre-filled personal,TC 001,"1. Dapatkan hasil Layak
+2. Periksa kartu Rumah Madyopuro & Disclaimer
+3. Klik CTA ""Jadwalkan Survei via WhatsApp""",Hasil: Layak,"Tampil kartu rumah, tombol checklist KPR, disclaimer, dan tab baru membuka wa.me berisi ringkasan angka & rekomendasi personal (kirim manual oleh user)",,v1,
+10,Hasil & WhatsApp,Hasil - Layak,RQ 004,Cabang Hasil Layak & Redirect wa.me Pre-filled,Alternate Flow,Mengetahui apakah hasil tetap dapat dibaca penuh di website jika user tidak klik WhatsApp,TC 002,"1. Dapatkan hasil Layak
+2. Jangan klik tombol WhatsApp
+3. Gulir seluruh rincian & unduh checklist KPR",Aksi WA: tidak diklik,"Seluruh angka cicilan, biaya awal, floating, dan checklist tetap dapat diakses penuh tanpa popup paksaan",,v1,
+11,Strategi Tutup Gap,Hasil - Mepet,RQ 005,Panel Cara Menutup Gap Real-Time & Simulasi Ulang,Happy Flow,Mengetahui apakah perubahan slider DP/tenor di Panel Gap memperbarui hasil secara real-time,TC 001,"1. Dapatkan hasil Mepet (mis. Gaji Rp 10,5 jt tenor 20 th)
+2. Naikkan DP menjadi 30% atau ubah tenor ke 25 th di Panel Gap","DP baru: 30%
+Tenor: 25","Cicilan & DSR berubah instan (< 50 ms) menjadi Layak, event gap_control_changed & resim_completed terkirim, template wa.me ikut terupdate",,v1,
+12,Hasil - Belum Layak,Hasil - Belum Layak,RQ 006,Isolasi Promosi Rumah Rencana 3-5 Tahun & Newsletter,Happy Flow,Mengetahui apakah halaman Belum Layak bebas promosi rumah dan menyediakan jalur persiapan,TC 001,"1. Submit simulasi dengan Gaji Rp 5 jt (DSR > 35%)
+2. Periksa seluruh komponen halaman hasil",Gaji: 5jt,"Tampil pesan empatik, target DP/gaji, rencana 3-5 tahun, link FLPP vs Komersial, form opt-in newsletter; 0 kartu promosi/harga jual Rumah Madyopuro",,v1,
+13,Hasil - Belum Layak,Hasil - Belum Layak,RQ 006,Isolasi Promosi Rumah Rencana 3-5 Tahun & Newsletter,Alternate Flow,Mengetahui apakah pendaftaran newsletter & mekanisme unsubscribe berfungsi,TC 002,"1. Isi email/WA di form pengingat
+2. Centang opt-in eksplisit & submit
+3. Akses tautan GET /api/unsubscribe?token=...","Email: genz@example.com
+Opt-in: true","Subscriber tersimpan aktif di newsletter_subscribers + consent_logs; saat link unsubscribe dibuka, status berubah unsubscribed dan revoked_at terisi",,v1,
+14,Keamanan & Privasi,API & Database,RQ 007,Isolasi PII Enkripsi WA RLS Supabase & Anti-Bot,Happy Flow,Mengetahui apakah data WA terenkripsi di leads dan tidak ada PII di anonymous_simulations,TC 001,"1. Submit simulasi valid
+2. Inspeksi baris baru di leads dan anonymous_simulations via SQL Admin","WA: 081234567890
+Gaji: 12jt","Kolom wa_number_encrypted tersimpan sebagai ciphertext AES-256-GCM; tabel anonymous_simulations hanya memuat income_bracket & dsr_bracket tanpa kolom WA/nama/lead_id",,v1,
+15,Keamanan & Privasi,API & Database,RQ 007,Isolasi PII Enkripsi WA RLS Supabase & Anti-Bot,Exception Flow,Mengetahui respon sistem saat token Turnstile invalid rate limit terlampaui atau akses publik langsung ke tabel Supabase,TC 002,"1. Kirim POST /api/simulations tanpa token Turnstile valid
+2. Kirim > 10 request/menit dari IP sama
+3. Coba SELECT * FROM leads memakai Supabase anon key","Token: invalid
+Key: anon","API menolak dengan 403 (Turnstile gagal) / 429 (rate limit); query langsung dengan anon key mengembalikan 0 rows / permission denied (RLS aktif)",,v1,
+16,Edukasi & Analytics,Hub Edukasi & FLPP,RQ 008,Konten MDX Terverifikasi Sumber & Pelacakan 12 Event,Happy Flow,Mengetahui apakah halaman edukasi & FLPP memuat sumber primer dan event analytics bebas PII,TC 001,"1. Buka /flpp-vs-komersial dan 1 artikel di /edukasi
+2. Cek tooltip jargon tautan sumber dan payload network analytics",-,"Tooltip DSR/BPHTB berfungsi, tautan sumber resmi + tanggal cek tampil, event edu_article_view terkirim tanpa PII atau gaji persis",,v1,

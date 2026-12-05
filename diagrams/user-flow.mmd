@@ -1,0 +1,37 @@
+flowchart TD
+    Start(["Pengunjung Masuk (TikTok / IG / Organik)"]) --> Landing["Beranda: Headline Keresahan & Pilih Persona"]
+    Landing -->|"Si Single Berjuang / Duo Dual-Income / Dibantu Ortu"| Step1["Wizard Langkah 1: Gaji Bersih, Penghasilan Pendamping & Status Kerja"]
+
+    Step1 --> Step2["Wizard Langkah 2: Total Cicilan/Utang Berjalan (Default 0)"]
+    Step2 --> Step3["Wizard Langkah 3: DP (Default 20%), Tenor (Default 20 Th), Bunga + Nomor WA (Wajib) + Checkbox Consent UU PDP + Turnstile"]
+
+    Step3 --> Validate{"Validasi Input, Format WA, Consent=True & Turnstile?"}
+    Validate -->|"Tidak Valid / Consent Kosong"| ErrForm["Tampilkan Pesan Error Ramah di Kolom Terkait"]
+    ErrForm --> Step3
+
+    Validate -->|"Valid"| SubmitAPI["POST /api/simulations: Simpan Lead (PII) & Riset Anonim Terpisah + Hitung DSR"]
+    SubmitAPI --> Branch{"Klasifikasi Hasil DSR (Konfigurasi)"}
+
+    Branch -->|"DSR <= 30% (Layak)"| ResLayak["Halaman Hasil: LAYAK (Cicilan, DSR, Biaya Awal, Catatan Kerja & Floating)"]
+    ResLayak --> LayakCard["Kartu Detail Rumah Madyopuro & Unduh Checklist KPR"]
+    LayakCard --> LayakWA{"User Pilih Lanjut ke WhatsApp?"}
+    LayakWA -->|"Ya (Klik CTA Survei)"| WA_Open["Redirect wa.me Pre-filled (Ringkasan + Permintaan Survei) — Kirim Manual"]
+    LayakWA -->|"Tidak"| EndWeb(["Selesai — Hasil Tetap Bisa Dibaca di Website"])
+
+    Branch -->|"30% < DSR <= 35% (Mepet)"| ResMepet["Halaman Hasil: MEPET (Ringkasan Gap, Catatan Kerja & Floating)"]
+    ResMepet --> GapPanel["Panel 'Cara Menutup Gap' Real-Time (Tambah DP, Tenor, Gabung Gaji, Lunasi Utang)"]
+    GapPanel --> Resim{"Simulasi Ulang Menjadi Layak?"}
+    Resim -->|"Ya, Simpan / Lihat Hasil Baru"| ResLayak
+    Resim -->|"Tetap Mepet / Ingin Konsultasi"| MepetWA{"User Pilih Konsultasi WhatsApp?"}
+    MepetWA -->|"Ya (Klik CTA Konsultasi)"| WA_Open
+    MepetWA -->|"Tidak"| EndWeb
+
+    Branch -->|"DSR > 35% (Belum Layak)"| ResBelum["Halaman Hasil: BELUM LAYAK (TANPA Promosi Rumah)"]
+    ResBelum --> PrepPath["Pesan Empatik + Target Gaji/DP/Waktu + Rencana 3-5 Tahun + Link FLPP vs Komersial"]
+    PrepPath --> OptIn{"Daftar Pengingat / Newsletter (Opt-in Eksplisit)?"}
+    OptIn -->|"Ya"| SaveNews["POST /api/newsletter + Link Unsubscribe"]
+    OptIn -->|"Tidak / Lanjut Baca Edukasi"| EduHub["Hub Edukasi MDX & Halaman FLPP vs Komersial"]
+    PrepPath -->|"Opsional: Tanya Jalur Persiapan via WA"| WA_Open
+    SaveNews --> EndWeb
+    EduHub --> EndWeb
+    WA_Open --> EndWA(["Interaksi Lanjutan Tanya-Jawab di WhatsApp"])

@@ -1,0 +1,16 @@
+{
+  "project": "Website Simulasi KPR Gen Z — Rumah Madyopuro Rp 497 Juta",
+  "workspace_dir": "/Users/merryvelliane/.gemini/antigravity/scratch/kpr-genz-madyopuro",
+  "artifacts": {
+    "tech_stack": { "status": "approved", "version": "v1.0" },
+    "AGENTS.md": { "status": "approved", "version": "v1.0" },
+    "docs/prd.md": { "status": "approved", "version": "v1.0" },
+    "docs/tsrd-sit.csv": { "status": "approved", "version": "v1.0" },
+    "diagrams/system-architecture.mmd": { "status": "approved", "version": "v1.0" },
+    "diagrams/erd.mmd": { "status": "approved", "version": "v1.0" },
+    "diagrams/user-flow.mmd": { "status": "approved", "version": "v1.0" },
+    "diagrams/api-sequence-flow.mmd": { "status": "approved", "version": "v1.0" },
+    "docs/tickets.csv": { "status": "approved", "version": "v1.0" },
+    "docs/tickets.md": { "status": "approved", "version": "v1.0" }
+  }
+}

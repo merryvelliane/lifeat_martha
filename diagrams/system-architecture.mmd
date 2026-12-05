@@ -1,0 +1,59 @@
+flowchart TD
+    subgraph Client["Client Layer (Mobile-First Browser — Traffic TikTok/IG)"]
+        UI_Landing["Landing Page & Persona Selector (SSG)"]
+        UI_Wizard["Wizard Simulasi 3 Langkah + Input WA & Consent (Client)"]
+        UI_Result["Halaman Hasil 3 Cabang + Panel Gap Real-Time (Client)"]
+        UI_Content["Detail Rumah Madyopuro & Hub Edukasi MDX (SSG)"]
+    end
+
+    subgraph Edge["CDN & Anti-Bot Layer"]
+        NetlifyCDN["Netlify Static CDN (SSG HTML, JS, Foto Madyopuro)"]
+        Turnstile["Cloudflare Turnstile (Anti-Bot Widget)"]
+    end
+
+    subgraph Server["Backend API Layer (Next.js Route Handlers / Netlify Functions)"]
+        API_Sim["POST /api/simulations"]
+        API_News["POST /api/newsletter"]
+        API_Unsub["GET /api/unsubscribe"]
+        Middleware["Rate Limiter + Zod Validator + Turnstile Verifier"]
+        Engine["KPR Calculator + WA Template Builder + AES-256-GCM Crypto"]
+        ConfigFile["config/kpr-config.json (Harga, Bunga, DSR, Biaya)"]
+    end
+
+    subgraph DB["Supabase PostgreSQL (Free Tier — RLS Strict, service_role Only)"]
+        subgraph PII_Zone["Zona PII Terenkripsi (Akses Terbatas)"]
+            T_Leads[("leads (WA & Nama Terenkripsi)")]
+            T_News[("newsletter_subscribers")]
+            T_Consent[("consent_logs (Audit UU PDP)")]
+        end
+        subgraph Anon_Zone["Zona Riset Anonim (NO Foreign Key ke PII)"]
+            T_Anon[("anonymous_simulations (Bracket Gaji & DSR)")]
+        end
+    end
+
+    subgraph External["External Services"]
+        WhatsApp["WhatsApp App / Web (wa.me Pre-filled Manual Send)"]
+        Analytics["Analytics Engine (GA4 / Plausible — Tanpa PII)"]
+        TurnstileAPI["Cloudflare Turnstile Verify API"]
+    end
+
+    Client -->|"Static Pages & Images"| NetlifyCDN
+    UI_Wizard -->|"Challenge Token"| Turnstile
+    UI_Wizard -->|"Submit Form + WA + Consent"| API_Sim
+    UI_Result -->|"Opt-in Newsletter"| API_News
+    UI_Result -->|"Klik Manual CTA WA"| WhatsApp
+    Client -->|"12 Funnel Events (Non-PII)"| Analytics
+
+    API_Sim --> Middleware
+    API_News --> Middleware
+    Middleware -->|"Verify Token"| TurnstileAPI
+    Middleware --> Engine
+    ConfigFile -->|"Read Constants"| Engine
+
+    Engine -->|"Insert Encrypted Lead & Consent"| T_Leads
+    Engine -->|"Insert Audit Consent"| T_Consent
+    Engine -->|"Insert De-identified Row (Isolated)"| T_Anon
+    API_News -->|"Insert Subscriber & Consent"| T_News
+    API_News --> T_Consent
+    API_Unsub -->|"Revoke Subscription & Consent"| T_News
+    API_Unsub --> T_Consent
